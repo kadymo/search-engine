@@ -7,4 +7,6 @@ class AVLTree:
             return -1
         return node.height
         
-    # Additional methods for AVL Tree operations would go here
+    def update_height(self, node):
+        if node is not None:
+            node.height = 1 + max(self.get_height(node.left), self.get_height(node.right))
