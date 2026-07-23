@@ -35,3 +35,17 @@ class AVLTree:
         self.update_height(x)
         self.update_height(new_node)
         return new_node
+
+    def balance(self, node):
+        balance_factor = self.get_balance(node)
+        # caso 1: desbalanceamento na esquerda
+        if balance_factor > 1:
+            if self.get_balance(node.left) < 0:
+                node.left = self.rotate_left(node.left)
+            return self.rotate_right(node)
+        # caso 2: desbalanceamento na direita
+        if balance_factor < -1:
+            if self.get_balance(node.right) > 0:
+                node.right = self.rotate_right(node.right)
+            return self.rotate_left(node)
+        return node
