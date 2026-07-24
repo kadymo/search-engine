@@ -137,6 +137,6 @@ class AVLTree:
 
     def _in_order(self, node):
         if node is not None:
-            yield from self._in_order(node.left)   # 1. Esquerda
-            yield node                             # 2. Nó Atual
-            yield from self._in_order(node.right)  # 3. Direita
+            yield from self._in_order(node.left)   #  Esquerda
+            yield node                             #  Nó Atual
+            yield from self._in_order(node.right)  #  Direita
