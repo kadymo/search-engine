@@ -80,7 +80,7 @@ class AVLTree:
             curr = curr.left
         else:
             curr = curr.right
-            
+
     if curr is None:
         return
 
@@ -131,3 +131,12 @@ class AVLTree:
                 top.right = balanced_node
         else:
             self.root = balanced_node
+
+    def in_order(self):
+        yield from self._in_order(self.root)
+
+    def _in_order(self, node):
+        if node is not None:
+            yield from self._in_order(node.left)   # 1. Esquerda
+            yield node                             # 2. Nó Atual
+            yield from self._in_order(node.right)  # 3. Direita
