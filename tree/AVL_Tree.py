@@ -49,3 +49,20 @@ class AVLTree:
                 node.right = self.rotate_right(node.right)
             return self.rotate_left(node)
         return node
+
+    def insert(self, key, value):
+        self.root = self._insert(self.root, key, value)
+
+    def _insert(self, node, key, value):
+        if node is None:
+            return Node(key, value)
+
+        if key < node.key:
+            node.left = self._insert(node.left, key, value)
+        elif key > node.key:
+            node.right = self._insert(node.right, key, value)
+        else:
+            node.value = value  # Chave já existe, atualiza o valor
+
+        self.update_height(node)
+        return self.balance(node)
