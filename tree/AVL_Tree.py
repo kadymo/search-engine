@@ -1,10 +1,11 @@
+from tree.Node import Node
 class AVLTree:
     def __init__(self):
         self.root = None
 
     def get_height(self, node):
         if node is None:
-            print("Node is None, returning height as -1")
+            #print("Node is None, returning height as -1")
             return -1
         return node.height
         
@@ -14,7 +15,7 @@ class AVLTree:
 
     def get_balance(self, node):
         if node is None:
-            print("Node is None, returning balance as 0")
+            #print("Node is None, returning balance as 0")
             return 0
         return self.get_height(node.left) - self.get_height(node.right)
 
@@ -68,69 +69,69 @@ class AVLTree:
         return self.balance(node)
 
     def remove_iterative(self, key):
-    stack = []
-    curr = self.root
-    parent = None
+        stack = []
+        curr = self.root
+        parent = None
 
-    # 1. Busca o nó guardando o caminho na pilha
-    while curr is not None and curr.key != key:
-        parent = curr
-        stack.append(curr)
-        if key < curr.key:
-            curr = curr.left
-        else:
-            curr = curr.right
-
-    if curr is None:
-        return
-
-    # Caso 1 e 2: Tem no máximo 1 filho
-    if curr.left is None or curr.right is None:
-        new_curr = curr.left if curr.left is not None else curr.right
-
-        if parent is None:
-            self.root = new_curr
-        elif parent.left == curr:
-            parent.left = new_curr
-        else:
-            parent.right = new_curr
-
-    # Caso 3: Tem 2 filhos
-    else:
-        # Busca o sucessor (menor da direita)
-        succ_parent = curr
-        succ = curr.right
-        stack.append(curr)
-
-        while succ.left is not None:
-            succ_parent = succ
-            stack.append(succ)
-            succ = succ.left
-
-        # Substitui os dados
-        curr.key = succ.key
-        curr.value = succ.value
-
-        # Remove o sucessor
-        if succ_parent.left == succ:
-            succ_parent.left = succ.right
-        else:
-            succ_parent.right = succ.right
-
-    while stack:
-        node = stack.pop()
-        self.update_height(node)
-        
-        # Atualiza o ponteiro do pai para a nova raiz da subárvore rebalanceada
-        balanced_node = self.balance(node)
-        if stack:
-            top = stack[-1]
-            if top.left == node:
-                top.left = balanced_node
+        # Busca o nó guardando o caminho na pilha
+        while curr is not None and curr.key != key:
+            parent = curr
+            stack.append(curr)
+            if key < curr.key:
+                curr = curr.left
             else:
-                top.right = balanced_node
+                curr = curr.right
+
+        if curr is None:
+            return
+
+        # Caso 1 e 2: Tem no máximo 1 filho
+        if curr.left is None or curr.right is None:
+            new_curr = curr.left if curr.left is not None else curr.right
+
+            if parent is None:
+                self.root = new_curr
+            elif parent.left == curr:
+                parent.left = new_curr
+            else:
+                parent.right = new_curr
+
+        # Caso 3: Tem 2 filhos
         else:
-            self.root = balanced_node
+            # Busca o sucessor (menor da direita)
+            succ_parent = curr
+            succ = curr.right
+            stack.append(curr)
+
+            while succ.left is not None:
+                succ_parent = succ
+                stack.append(succ)
+                succ = succ.left
+
+            # Substitui os dados
+            curr.key = succ.key
+            curr.value = succ.value
+
+            # Remove o sucessor
+            if succ_parent.left == succ:
+                succ_parent.left = succ.right
+            else:
+                succ_parent.right = succ.right
+
+        while stack:
+            node = stack.pop()
+            self.update_height(node)
+            
+            # Atualiza o ponteiro do pai para a nova raiz da subárvore rebalanceada
+            balanced_node = self.balance(node)
+            if stack:
+                top = stack[-1]
+                if top.left == node:
+                    top.left = balanced_node
+                else:
+                    top.right = balanced_node
+            else:
+                self.root = balanced_node
 
     def in_order(self):
         yield from self._in_order(self.root)
@@ -140,3 +141,14 @@ class AVLTree:
             yield from self._in_order(node.left)   #  Esquerda
             yield node                             #  Nó Atual
             yield from self._in_order(node.right)  #  Direita
+
+    def search(self, key):
+        curr = self.root
+        while curr is not None:
+            if key < curr.key:
+                curr = curr.left
+            elif key > curr.key:
+                curr = curr.right
+            else:
+                return curr
+        return None
