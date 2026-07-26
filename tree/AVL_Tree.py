@@ -55,16 +55,26 @@ class AVLTree:
         self.root = self._insert(self.root, key, value)
 
     def _insert(self, node, key, value):
+        # Se a posição estiver vazia, insere o nó
         if node is None:
+            # Se a 'key' já for um objeto de Nó (TermNode ou Node)
+            if hasattr(key, 'key') and hasattr(key, 'height'):
+                return key
             return Node(key, value)
 
-        if key < node.key:
+        # Extrai as chaves reais para fazer a comparação correta
+        k_nova = key.key if hasattr(key, 'key') else key
+        k_atual = node.key if hasattr(node, 'key') else node
+
+        if k_nova < k_atual:
             node.left = self._insert(node.left, key, value)
-        elif key > node.key:
+        elif k_nova > k_atual:
             node.right = self._insert(node.right, key, value)
         else:
-            node.value = value  # Chave já existe, atualiza o valor
+            # Se a chave já existe, atualiza o valor
+            node.value = value
 
+        # Atualiza altura e aplica balanceamento
         self.update_height(node)
         return self.balance(node)
 
@@ -111,13 +121,16 @@ class AVLTree:
             # Substitui os dados
             curr.key = succ.key
             curr.value = succ.value
+            
+            # Se for um TermNode, copia também a árvore de páginas
+            if hasattr(succ, 'paginas_tree'):
+                curr.paginas_tree = succ.paginas_tree
 
             # Remove o sucessor
             if succ_parent.left == succ:
                 succ_parent.left = succ.right
             else:
                 succ_parent.right = succ.right
-
         while stack:
             node = stack.pop()
             self.update_height(node)
