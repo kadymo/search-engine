@@ -1,53 +1,77 @@
 from tree.AVL_Tree import AVLTree
 from tree.TermNode import TermNode
+from hash.hashmap import HashMap
+from utils.hash_functions import hash_string, hash_integer
 
 
-def remover_pagina_do_sistema(numero_pagina, arvore_paginas, arvore_termos):
-    #  Remove da árvore principal de páginas
-    arvore_paginas.remove_iterative(numero_pagina)
+def popular_sistema(dados_indice, secoes_livro, arvore_termos, arvore_paginas, ht_termos, ht_paginas):
+    # Popula simultaneamente as Árvores AVL e as duas Tabelas Hash.
+    
+    for termo, pagina in dados_indice:
+        secao = secoes_livro[pagina]
+        arvore_paginas.insert(pagina, secao)
+        no_termo = arvore_termos.search(termo)
 
-    # Varre todos os termos e remove a página de suas subárvores
-    termos_orfaos = []
-    for no_termo in arvore_termos.in_order():
-        termo = no_termo.key
-        
-        # Acessa a árvore de páginas usando a propriedade do TermNode ou .value
-        subarvore_paginas = no_termo.paginas_tree
+        if no_termo is None:
+            # Termo novo: cria o TermNode
+            novo_no_termo = TermNode(termo)
+            novo_no_termo.paginas_tree.insert(pagina, secao)
+            
+            # Insere na AVL de termos
+            arvore_termos.insert(novo_no_termo, novo_no_termo.paginas_tree)
+            no_termo = novo_no_termo
+            
+            # Instância Hash 1:1 -> Chave: Texto, Valor: Referência ao TermNode
+            ht_termos.insert(termo, no_termo)
+        else:
+            # Termo existente: apenas insere a nova página na subárvore dele
+            no_termo.paginas_tree.insert(pagina, secao)
 
-        # Remove a página da subárvore do termo
-        subarvore_paginas.remove_iterative(numero_pagina)
+        # Instância Hash 1:N -> Chave: Num Página, Valor: Lista de TermNodes
+        lista_termos = ht_paginas.search(pagina)
 
-        if subarvore_paginas.search(numero_pagina) is not None:
-            subarvore_paginas.remove_iterative(numero_pagina)
-
-        # Se a subárvore ficou vazia (root é None), o termo não tem mais páginas
-        if subarvore_paginas.root is None:
-            termos_orfaos.append(termo)
-
-    # Remove da árvore de termos aqueles que ficaram sem nenhuma página
-    for termo in termos_orfaos:
-        print(f"O termo '{termo}' foi removido do índice (só existia na pág {numero_pagina}).")
-        arvore_termos.remove_iterative(termo)
+        if lista_termos is None:
+            ht_paginas.insert(pagina, [no_termo])
+        else:
+            if no_termo not in lista_termos:
+                lista_termos.append(no_termo)
 
 
-def exibir_indice(arvore_termos):
-    print("\n--- ÍNDICE ATUALIZADO ---")
-    for no_termo in arvore_termos.in_order():
-        termo = no_termo.key
-        # Pega a árvore de páginas pelo campo especializado paginas_tree
-        arvore_pag = no_termo.paginas_tree
-        lista_paginas = [no_pag.key for no_pag in arvore_pag.in_order()]
-        print(f" {termo:<20} | Páginas: {lista_paginas}")
+def exibir_estado_hashtables(ht_termos, ht_paginas):
+    # Exibe o conteúdo das duas instâncias de Tabela Hash para validação.
+  
+    print(" INSTÂNCIA 1: HASH MAP DE TERMOS (1:1) ")
+    print("Busca rápida O(1) de Termo -> TermNode")
+    termo_teste = "Árvore AVL"
+    no_encontrado = ht_termos.search(termo_teste)
+    if no_encontrado:
+        pags = [n.key for n in no_encontrado.paginas_tree.in_order()]
+        print(f"-> Busca por '{termo_teste}': Encontrado Nó com páginas {pags}")
+
+
+    print("  INSTÂNCIA 2: HASH MAP DE PÁGINAS (1:N) ")
+    print("Busca rápida O(1) de Página -> Lista de TermNodes")
+    pag_teste = 20
+    termos_na_pag = ht_paginas.search(pag_teste)
+    if termos_na_pag:
+        nomes_termos = [t.key for t in termos_na_pag]
+        print(f"-> Busca por Página {pag_teste}: Ocorrências nos termos {nomes_termos}")
 
 
 def main():
-    # =====================================================================
-    #  CRIAÇÃO DAS PÁGINAS BASE (5, 10, 15, 20, 25, 30)
-    # =====================================================================
-    print("=== POPULANDO ÁRVORE PRINCIPAL DE PÁGINAS ===")
-    arvore_paginas = AVLTree()
+    print("INICIALIZANDO ESTRUTURAS DE DADOS")
 
-    paginas_base = [5, 10, 15, 20, 25, 30]
+    # Estruturas em Árvore AVL
+    arvore_paginas = AVLTree()
+    arvore_termos = AVLTree()
+
+    #  Instância 1 da Tabela Hash: Termo (str) -> TermNode (1:1)
+    ht_termos = HashMap(size=31, hash_function=hash_string)
+
+    #  Instância 2 da Tabela Hash: Página (int) -> Lista de TermNode (1:N)
+    ht_paginas = HashMap(size=31, hash_function=hash_integer)
+
+    # Dados de entrada
     secoes_livro = {
         5: "Introdução às Estruturas de Dados",
         10: "Ponteiros e Memória",
@@ -57,27 +81,13 @@ def main():
         30: "Complexidade e Grafos"
     }
 
-    for pag in paginas_base:
-        arvore_paginas.insert(pag, secoes_livro[pag])
-
-    paginas_iniciais = [no.key for no in arvore_paginas.in_order()]
-    print("Páginas ativas no livro:", paginas_iniciais)
-
-
-    # =====================================================================
-    #  POPULANDO A ÁRVORE DE TERMOS (USANDO TermNode)
-    # =====================================================================
-    print("\n" + "="*60)
-    print("=== POPULANDO A ÁRVORE DE TERMOS (TermNode) ===")
-    arvore_termos = AVLTree()
-
     dados_indice = [
         ("Estrutura de Dados", 5),
         ("Ponteiro", 5),
         ("Ponteiro", 10),
         ("Árvore AVL", 15),
-        ("Árvore AVL", 20),      # usa a pág 20
-        ("Balanceamento", 20),    # usa a pág 20
+        ("Árvore AVL", 20),
+        ("Balanceamento", 20),
         ("Algoritmos", 25),
         ("Recursão", 25),
         ("Complexidade", 30),
@@ -85,40 +95,18 @@ def main():
         ("Algoritmos", 30)
     ]
 
-    for termo, pagina in dados_indice:
-        no_termo = arvore_termos.search(termo)
-        secao = secoes_livro[pagina]
+    # Popula todas as estruturas
+    popular_sistema(dados_indice, secoes_livro, arvore_termos, arvore_paginas, ht_termos, ht_paginas)
 
-        if no_termo is not None:
-            # Termo já existe: insere na subárvore de páginas dele (paginas_tree)
-            no_termo.paginas_tree.insert(pagina, secao)
-        else:
-            # Termo novo: Instancia o TermNode (cria a árvore de páginas VAZIA no __init__)
-            novo_no_termo = TermNode(termo)
-            # Insere a primeira página na árvore de páginas recém-criada
-            novo_no_termo.paginas_tree.insert(pagina, secao)
-            
-            # Insere o nó do termo completo na árvore de termos
-            arvore_termos.insert(novo_no_termo, novo_no_termo.paginas_tree)
+    # Exibe validações
+    print("\nPáginas ativas no livro (AVL):", [no.key for no in arvore_paginas.in_order()])
+    print("\nTermos cadastrados no Índice (AVL):")
+    for no_t in arvore_termos.in_order():
+        pags = [no_p.key for no_p in no_t.paginas_tree.in_order()]
+        print(f"  - {no_t.key:<20} | Páginas: {pags}")
 
-    exibir_indice(arvore_termos)
-
-
-    # =====================================================================
-    #  REMOÇÃO (APAGANDO A PÁGINA 20)
-    # =====================================================================
-    print("\n" + "="*60)
-    print("=== TESTE DE EXCLUSÃO EM CASCATA DA PÁGINA 20 ===")
-
-    # Executa a remoção sincronizada
-    remover_pagina_do_sistema(20, arvore_paginas, arvore_termos)
-
-    # Verificação 1: Árvore principal de páginas
-    paginas_restantes = [no.key for no in arvore_paginas.in_order()]
-    print(f"\nLista oficial de páginas do livro após remoção: {paginas_restantes}")
-
-    # Verificação 2: Estado atual do Índice Remissivo
-    exibir_indice(arvore_termos)
+    # Exibe testes das Tabelas Hash
+    exibir_estado_hashtables(ht_termos, ht_paginas)
 
 
 if __name__ == "__main__":
