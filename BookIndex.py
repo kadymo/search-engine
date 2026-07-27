@@ -67,4 +67,23 @@ class BookIndex:
         
         _collect(self.tree_terms.root)
         return result
+    
+    def get_most_frequent_term(self) -> tuple[TermNode, int] | None:
+        if self.tree_terms.root is None
+            return None
+        most_frequent_node = None
+        max_pages = -1
+
+        for node in self.tree_terms.in_order():
+            # In-Order garante ordem alfabética
+            num_pages = len(node.tree_pages)
+
+            # Garante que em caso de empate a ordem seja mantida
+            if num_pages > max_pages:
+                max_pages = num_pages
+                most_frequent_node = term_node
         
+        if most_frequent_node is None or max_pages == 0:
+            return None
+        
+        return (most_frequent_node, max_pages)
