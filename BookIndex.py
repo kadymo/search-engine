@@ -38,3 +38,33 @@ class BookIndex:
         else:
             if term_node not in terms_list:
                 terms_list.append(term_node)
+
+    def search_prefix(self, prefix: str) -> list[TermNode]:
+        result = []
+        if not prefix: return result
+
+        prefix_lower = prefix.lower()
+        prefix_len = len(prefix_lower)
+
+        def _collect(node):
+            if node is None: return
+            node_key_lower = node.key.lower()
+            key_prefix = node_key_lower[:prefix_len]
+
+            # Se a chave do nó (ou seus ancestrais) puderem conter termos >= prefixo
+            # Visita o filho esquerdo
+            if key_prefix >= prefix_lower:
+                _collect(node.left)
+            
+            # Se a chave do nó começa com o prefixo, adiciona à lista
+            if node_key_lower.startswith(prefix_lower):
+                result.append(node)
+            
+            # Se a chave do nó (ou seus ancestrais) puderem conter termos <= prefixo
+            # Visita o filho direito
+            if key_prefix <= prefix_lower:
+                _collect(node.right)
+        
+        _collect(self.tree_terms.root)
+        return result
+        
