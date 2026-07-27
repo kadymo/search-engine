@@ -87,3 +87,40 @@ class BookIndex:
             return None
         
         return (most_frequent_node, max_pages)
+    
+    def format_page_ranges(self, pages: list[int]) -> str:
+        if not pages:
+            return ""
+        
+        ranges = []
+        start = pages[0]
+        end = pages[0]
+        
+        for p in pages[1:]:
+            # Verifica se a página atual é consecutiva à faixa
+            if p == end + 1:
+                end = p
+            else:
+                # Encerra a faixa anterior
+                if start == end:
+                    ranges.append(str(start))
+                else:
+                    ranges.append(f"{start} - {end}")
+                start = p
+                end = p
+        # Adiciona a última faixa
+        if start == end:
+            ranges.append(str(start))
+        else:
+            ranges.append(f"{start} - {end}")
+
+        return ", ".join(ranges)
+
+    def display_index(self):
+        print("Book Index\n")
+        print(f"{'Term':<22}Pages\n")
+        
+        for term_node in self.tree_terms.in_order():
+            pages_list = [p_node.key for p_node in term_node.tree_pages.in_order()]
+            formatted_pages = self.format_page_ranges(pages_list)
+            print(f"{term_node.key:<22}{formatted_pages}")
