@@ -3,6 +3,14 @@ from tree.Node import Node
 class AVLTree:
     def __init__(self):
         self.root = None
+    
+    def __len__(self):
+        return self._count(self.root)
+    
+    def _count(self, node):
+        if node is None:
+            return 0
+        return 1 + self._count(node.left) + self._count(node.right)
 
     def get_height(self, node):
         if node is None:
@@ -139,4 +147,4 @@ class AVLTree:
             yield from self._in_order(node.left)
             yield node
             yield from self._in_order(node.right)
-
+
