@@ -1,113 +1,83 @@
-from tree.AVL_Tree import AVLTree
-from tree.TermNode import TermNode
-from hash.hashmap import HashMap
-from utils.hash_functions import hash_string, hash_integer
+from BookIndex import BookIndex
 
+def main():
+    index = BookIndex()
 
-def popular_sistema(dados_indice, secoes_livro, arvore_termos, arvore_paginas, ht_termos, ht_paginas):
-    # Popula simultaneamente as Árvores AVL e as duas Tabelas Hash.
-    
+    # Exemplo completo da Figura 1 do enunciado (PDF)
+    dados_indice = [
+        ("Arrays", 20),
+        ("Arrays", 21),
+        ("Arrays", 22),
+        ("Arrays", 23),
+        ("Arrays", 30),
+        ("Binary search", 30),
+        ("Binary search", 40),
+        ("Binary search tree", 40),
+        ("Binary search tree", 41),
+        ("Binary search tree", 42),
+        ("Binary search tree", 43),
+        ("Binary search tree", 44),
+        ("Binary search tree", 45),
+        ("Edges", 40),
+        ("Edges", 53),
+        ("Edges", 54),
+        ("Edges", 55),
+        ("Graph", 50),
+        ("Graph", 51),
+        ("Graph", 52),
+        ("Graph", 53),
+        ("Graph", 54),
+        ("Graph", 55),
+        ("Graph", 56),
+        ("Graph", 57),
+        ("Nodes", 41),
+        ("Nodes", 42),
+        ("Nodes", 53)
+    ]
+
+    # Popula o índice utilizando insert_page
     for termo, pagina in dados_indice:
-        secao = secoes_livro[pagina]
-        arvore_paginas.insert(pagina, secao)
-        no_termo = arvore_termos.search(termo)
+        index.insert_page(termo, pagina)
 
-        if no_termo is None:
-            # Termo novo: cria o TermNode
-            novo_no_termo = TermNode(termo)
-            novo_no_termo.paginas_tree.insert(pagina, secao)
-            
-            # Insere na AVL de termos
-            arvore_termos.insert(novo_no_termo, novo_no_termo.paginas_tree)
-            no_termo = novo_no_termo
-            
-            # Instância Hash 1:1 -> Chave: Texto, Valor: Referência ao TermNode
-            ht_termos.insert(termo, no_termo)
-        else:
-            # Termo existente: apenas insere a nova página na subárvore dele
-            no_termo.paginas_tree.insert(pagina, secao)
+    # Exibe a estrutura da AVL de Termos
+    print("\nTermos cadastrados no Índice (AVL):")
+    for no_t in index.tree_terms.in_order():
+        pags = [no_p.key for no_p in no_t.tree_pages.in_order()]
+        print(f"  - {no_t.key:<22} | Páginas: {pags}")
 
-        # Instância Hash 1:N -> Chave: Num Página, Valor: Lista de TermNodes
-        lista_termos = ht_paginas.search(pagina)
-
-        if lista_termos is None:
-            ht_paginas.insert(pagina, [no_termo])
-        else:
-            if no_termo not in lista_termos:
-                lista_termos.append(no_termo)
-
-
-def exibir_estado_hashtables(ht_termos, ht_paginas):
-    # Exibe o conteúdo das duas instâncias de Tabela Hash para validação.
-  
-    print(" INSTÂNCIA 1: HASH MAP DE TERMOS (1:1) ")
-    print("Busca rápida O(1) de Termo -> TermNode")
-    termo_teste = "Árvore AVL"
-    no_encontrado = ht_termos.search(termo_teste)
+    # Valida Hash 1:1
+    print("\nHASH MAP DE TERMOS (1:1) ")
+    termo_teste = "Arrays"
+    no_encontrado = index.ht_terms.search(termo_teste)
     if no_encontrado:
-        pags = [n.key for n in no_encontrado.paginas_tree.in_order()]
+        pags = [n.key for n in no_encontrado.tree_pages.in_order()]
         print(f"-> Busca por '{termo_teste}': Encontrado Nó com páginas {pags}")
 
-
-    print("  INSTÂNCIA 2: HASH MAP DE PÁGINAS (1:N) ")
-    print("Busca rápida O(1) de Página -> Lista de TermNodes")
-    pag_teste = 20
-    termos_na_pag = ht_paginas.search(pag_teste)
+    # Valida Hash 1:N
+    print("\nHASH MAP DE PÁGINAS (1:N) ")
+    pag_teste = 40
+    termos_na_pag = index.ht_pages.search(pag_teste)
     if termos_na_pag:
         nomes_termos = [t.key for t in termos_na_pag]
         print(f"-> Busca por Página {pag_teste}: Ocorrências nos termos {nomes_termos}")
 
+    # Busca por Prefixo
+    print("\nBUSCA POR PREFIXO ")
+    prefixo_teste = "bin"
+    resultado_prefixo = index.search_prefix(prefixo_teste)
+    termos_encontrados = [no.key for no in resultado_prefixo]
+    print(f"-> Busca por prefixo '{prefixo_teste}': Encontrados -> {termos_encontrados}")
 
-def main():
-    print("INICIALIZANDO ESTRUTURAS DE DADOS")
+    # Termo Mais Frequente
+    print("\nTERMO MAIS FREQUENTE ")
+    termo_freq = index.get_most_frequent_term()
+    if termo_freq:
+        no_mais_freq, total_pags = termo_freq
+        print(f"-> Termo com mais páginas: '{no_mais_freq.key}' ({total_pags} páginas)")
 
-    # Estruturas em Árvore AVL
-    arvore_paginas = AVLTree()
-    arvore_termos = AVLTree()
-
-    #  Instância 1 da Tabela Hash: Termo (str) -> TermNode (1:1)
-    ht_termos = HashMap(size=31, hash_function=hash_string)
-
-    #  Instância 2 da Tabela Hash: Página (int) -> Lista de TermNode (1:N)
-    ht_paginas = HashMap(size=31, hash_function=hash_integer)
-
-    # Dados de entrada
-    secoes_livro = {
-        5: "Introdução às Estruturas de Dados",
-        10: "Ponteiros e Memória",
-        15: "Árvores Binárias de Busca",
-        20: "Balanceamento AVL",
-        25: "Algoritmos de Busca",
-        30: "Complexidade e Grafos"
-    }
-
-    dados_indice = [
-        ("Estrutura de Dados", 5),
-        ("Ponteiro", 5),
-        ("Ponteiro", 10),
-        ("Árvore AVL", 15),
-        ("Árvore AVL", 20),
-        ("Balanceamento", 20),
-        ("Algoritmos", 25),
-        ("Recursão", 25),
-        ("Complexidade", 30),
-        ("Grafo", 30),
-        ("Algoritmos", 30)
-    ]
-
-    # Popula todas as estruturas
-    popular_sistema(dados_indice, secoes_livro, arvore_termos, arvore_paginas, ht_termos, ht_paginas)
-
-    # Exibe validações
-    print("\nPáginas ativas no livro (AVL):", [no.key for no in arvore_paginas.in_order()])
-    print("\nTermos cadastrados no Índice (AVL):")
-    for no_t in arvore_termos.in_order():
-        pags = [no_p.key for no_p in no_t.paginas_tree.in_order()]
-        print(f"  - {no_t.key:<20} | Páginas: {pags}")
-
-    # Exibe testes das Tabelas Hash
-    exibir_estado_hashtables(ht_termos, ht_paginas)
-
+    # Mostrar Índice Ordenado
+    print("\nMOSTRAR ÍNDICE ORDENADO \n")
+    index.display_index()
 
 if __name__ == "__main__":
     main()

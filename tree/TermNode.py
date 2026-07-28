@@ -1,11 +1,14 @@
+from tree.Node import Node
 from tree.AVL_Tree import AVLTree
 
-class TermNode:
-    
+class TermNode(Node):
     def __init__(self, termo: str):
-        self.key = termo                   
-        self.paginas_tree = AVLTree()        # Referência para a árvore de páginas (Inicia vazia)
-        self.value = self.paginas_tree       
-        self.height = 0                      
-        self.left = None                     
-        self.right = None                    
+        super().__init__(key=termo, value=AVLTree())
+
+    @property
+    def tree_pages(self) -> AVLTree:
+        return self.value
+
+    @tree_pages.setter
+    def tree_pages(self, tree: AVLTree):
+        self.value = tree
