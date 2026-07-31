@@ -27,7 +27,8 @@ def menu_atualizar_termo(index: BookIndex):
     print("\n--- Opções de Atualização ---")
     print("1. Renomear termo")
     print("2. Adicionar nova página ao termo")
-    opcao = input("Escolha uma opção (1-2): ").strip()
+    print("3. Apagar termo")
+    opcao = input("Escolha uma opção (1-3): ").strip()
 
     match opcao:
         case "1":
@@ -49,6 +50,16 @@ def menu_atualizar_termo(index: BookIndex):
             except ValueError:
                 print("Erro: A página deve ser um número inteiro.")
 
+        case "3":
+            confirmacao = input(f"Tem certeza que deseja apagar o termo '{termo_antigo}'? (s/n): ").strip().lower()
+            if confirmacao == 's':
+                if index.remove_term(termo_antigo):
+                    print(f"-> Termo '{termo_antigo}' removido com sucesso!")
+                else:
+                    print(f"Erro: Falha ao remover o termo '{termo_antigo}'.")
+            else:
+                print("Operação cancelada.")
+                
         case _:
             print("Opção inválida.")
 
