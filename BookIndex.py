@@ -89,6 +89,21 @@ class BookIndex:
 
         return self.ht_pages.search(page) is None
 
+    def rename_term(self, old_term: str, new_term: str) -> bool:
+        old_node = self.ht_terms.search(old_term)
+        if old_node is None or self.ht_terms.search(new_term) is not None:
+            return False
+
+        pages = [page_node.key for page_node in old_node.tree_pages.in_order()]
+
+        self.remove_term(old_term)
+        self.insert_term(new_term)
+
+        for page in pages:
+            self.insert_page(new_term, page)
+
+        return True
+
     def search_prefix(self, prefix: str) -> list[TermNode]:
         result = []
         if not prefix: return result
