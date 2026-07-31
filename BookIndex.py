@@ -62,6 +62,23 @@ class BookIndex:
         self._rebuild_hash_tables()
         return True
 
+    def remove_page_from_term(self, term: str, page: int) -> bool:
+        term_node = self.ht_terms.search(term)
+        if term_node is None or term_node.tree_pages.search(page) is None:
+            return False
+
+        term_node.tree_pages.remove(page)
+
+        terms_list = self.ht_pages.search(page)
+        if terms_list is not None:
+            if term_node in terms_list:
+                terms_list.remove(term_node)
+
+            if not terms_list:
+                self.ht_pages.remove(page)
+
+        return True
+
     def search_prefix(self, prefix: str) -> list[TermNode]:
         result = []
         if not prefix: return result
