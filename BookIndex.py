@@ -13,6 +13,20 @@ class BookIndex:
 
         # Tabela Hash (1:N): Page (int) -> Lista de TermNode
         self.ht_pages = HashMap(size=31, hash_function=hash_integer)
+
+    def _rebuild_hash_tables(self):
+        self.ht_terms = HashMap(size=31, hash_function=hash_string)
+        self.ht_pages = HashMap(size=31, hash_function=hash_integer)
+
+        for term_node in self.tree_terms.in_order():
+            self.ht_terms.insert(term_node.key, term_node)
+
+            for page_node in term_node.tree_pages.in_order():
+                terms_list = self.ht_pages.search(page_node.key)
+                if terms_list is None:
+                    self.ht_pages.insert(page_node.key, [term_node])
+                else:
+                    terms_list.append(term_node)
     
     def insert_term(self, term: str) -> TermNode:
         existing_node = self.ht_terms.search(term)
@@ -38,6 +52,57 @@ class BookIndex:
         else:
             if term_node not in terms_list:
                 terms_list.append(term_node)
+
+    def remove_term(self, term: str) -> bool:
+        term_node = self.ht_terms.search(term)
+        if term_node is None:
+            return False
+
+        self.tree_terms.remove(term)
+        self._rebuild_hash_tables()
+        return True
+
+    def remove_page_from_term(self, term: str, page: int) -> bool:
+        term_node = self.ht_terms.search(term)
+        if term_node is None or term_node.tree_pages.search(page) is None:
+            return False
+
+        term_node.tree_pages.remove(page)
+
+        terms_list = self.ht_pages.search(page)
+        if terms_list is not None:
+            if term_node in terms_list:
+                terms_list.remove(term_node)
+
+            if not terms_list:
+                self.ht_pages.remove(page)
+
+        return True
+
+    def remove_page_from_book(self, page: int) -> bool:
+        terms_list = self.ht_pages.search(page)
+        if terms_list is None:
+            return False
+
+        for term_node in list(terms_list):
+            self.remove_page_from_term(term_node.key, page)
+
+        return self.ht_pages.search(page) is None
+
+    def rename_term(self, old_term: str, new_term: str) -> bool:
+        old_node = self.ht_terms.search(old_term)
+        if old_node is None or self.ht_terms.search(new_term) is not None:
+            return False
+
+        pages = [page_node.key for page_node in old_node.tree_pages.in_order()]
+
+        self.remove_term(old_term)
+        self.insert_term(new_term)
+
+        for page in pages:
+            self.insert_page(new_term, page)
+
+        return True
 
     def search_prefix(self, prefix: str) -> list[TermNode]:
         result = []
