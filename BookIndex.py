@@ -13,6 +13,20 @@ class BookIndex:
 
         # Tabela Hash (1:N): Page (int) -> Lista de TermNode
         self.ht_pages = HashMap(size=31, hash_function=hash_integer)
+
+    def _rebuild_hash_tables(self):
+        self.ht_terms = HashMap(size=31, hash_function=hash_string)
+        self.ht_pages = HashMap(size=31, hash_function=hash_integer)
+
+        for term_node in self.tree_terms.in_order():
+            self.ht_terms.insert(term_node.key, term_node)
+
+            for page_node in term_node.tree_pages.in_order():
+                terms_list = self.ht_pages.search(page_node.key)
+                if terms_list is None:
+                    self.ht_pages.insert(page_node.key, [term_node])
+                else:
+                    terms_list.append(term_node)
     
     def insert_term(self, term: str) -> TermNode:
         existing_node = self.ht_terms.search(term)
@@ -38,6 +52,15 @@ class BookIndex:
         else:
             if term_node not in terms_list:
                 terms_list.append(term_node)
+
+    def remove_term(self, term: str) -> bool:
+        term_node = self.ht_terms.search(term)
+        if term_node is None:
+            return False
+
+        self.tree_terms.remove(term)
+        self._rebuild_hash_tables()
+        return True
 
     def search_prefix(self, prefix: str) -> list[TermNode]:
         result = []
