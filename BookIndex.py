@@ -79,6 +79,16 @@ class BookIndex:
 
         return True
 
+    def remove_page_from_book(self, page: int) -> bool:
+        terms_list = self.ht_pages.search(page)
+        if terms_list is None:
+            return False
+
+        for term_node in list(terms_list):
+            self.remove_page_from_term(term_node.key, page)
+
+        return self.ht_pages.search(page) is None
+
     def search_prefix(self, prefix: str) -> list[TermNode]:
         result = []
         if not prefix: return result
